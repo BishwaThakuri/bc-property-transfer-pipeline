@@ -1,15 +1,24 @@
-The pipeline uses Python and SQL to turn public B.C. Property Transfer Tax CSVs into a Streamlit dashboard.
+The pipeline prepares B.C. property registration data for the Streamlit dashboard.
 
-1. **Extract and ingest.** Download the provincial and regional district CSVs for 2025 and 2026. Keep each original file in Git so a reviewer can reproduce the results from the same snapshot.
-2. **Transform and validate.** In Python, select the year, month, geography, and residential registration count. Check required columns, integer counts, duplicate keys, and missing months so import errors do not affect the report.
-3. **Load into SQLite.** Insert the validated records into a table with one row per geography, year, and month. Use those three fields as the primary key to prevent duplicate counts.
-4. **Compare and reconcile with SQL.** Join the two years on geography and month to compare the same reporting periods. Sum district counts by month and compare each sum with the published provincial total.
-5. **Publish and verify.** Streamlit shows the monthly comparison and reconciliation results. Run the Python tests before pushing changes to GitHub `main`, which Streamlit Community Cloud uses to update the live app.
+### Extract, transform, and load
+
+1. **Extract.** Download the provincial and regional district CSV files. Keep the original files in Git so reviewers can use the same data.
+2. **Transform.** Use Python to set the year, month, geography, and residential registration count for each record.
+3. **Validate.** Check for missing columns, invalid values, duplicate records, and missing months. These checks stop invalid data from entering SQLite.
+4. **Load.** Write the valid records to a SQLite table in memory. The primary key permits one record per geography, year, and month.
+
+### Compare, reconcile, and publish
+
+1. **Compare.** Use SQL to match each geography and month across the two years. The query includes only months with data in both years.
+2. **Reconcile.** Add the regional district counts for each month. Compare that sum with the published provincial count to find differences.
+3. **Display.** Show the counts and the reconciliation results in Streamlit. Users can select a geography to see its monthly counts.
 
 ### Example
 
-The 2025 file covers January through December. The 2026 snapshot covers January through October. SQL uses January through October for both years. The provincial total fell from **86,218 registrations in 2025** to **77,460 in 2026**, a **10.2% decrease**.
+The 2025 data covers January through December. The 2026 data covers January through October. SQL compares January through October in both years. The provincial count decreased from **86,218 in 2025** to **77,460 in 2026**. The decrease was **10.2%**.
 
-### Refresh and data lineage
+### Refresh the data
 
-The current pipeline reads four CSVs from the repository and rebuilds the SQLite table in memory. To refresh the source data, download the new files, run the validation and reconciliation checks, and commit the verified snapshot to GitHub.
+1. Download the new CSV files from the B.C. Data Catalogue.
+2. Run the validation, reconciliation, and automated tests.
+3. If the checks pass, commit the new files and push them to GitHub `main`. Streamlit Community Cloud updates the app after the push.
