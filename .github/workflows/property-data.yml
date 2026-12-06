@@ -1,0 +1,80 @@
+name: Property data pipeline
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "37 16 * * 2"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Refresh official data or test the publication check
+        default: refresh
+        type: choice
+        options:
+          - refresh
+          - test-failure
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Test pipeline
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m unittest discover -s tests
+      - run: python pipeline.py
+
+  refresh:
+    name: Validate and publish data
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    needs: tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: property-data-refresh
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Validate candidate
+        env:
+          REFRESH_MODE: ${{ inputs.mode }}
+        run: |
+          if [[ "$REFRESH_MODE" == "test-failure" ]]; then
+            python refresh.py --simulate-failure
+          else
+            python refresh.py
+          fi
+      - name: Keep the validation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: property-data-refresh-report
+          path: build/refresh-report.json
+          if-no-files-found: warn
+      - name: Publish validated data
+        if: inputs.mode != 'test-failure'
+        run: |
+          if [[ ! -d build/release ]]; then
+            echo "The published files match the source files."
+            exit 0
+          fi
+          cp -a build/release/. data/
+          git add data/
+          git diff --cached --check
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m 'Refresh verified property transfer data'
+          git push origin HEAD:main
