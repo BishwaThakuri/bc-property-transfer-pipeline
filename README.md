@@ -18,7 +18,11 @@ python -m unittest discover -s tests
 python pipeline.py
 ```
 
-Python validates the CSV structure, keys, reporting months, and counts. SQLite calculates matched-period comparisons and reconciles district totals. The Streamlit app displays the corresponding figures and checks.
+## ETL pipeline
+
+The project uses Python for data ingestion and validation, SQL for data transformation and reconciliation, and Streamlit for reporting. Read the [ETL steps and the reason for each check](docs/etl-pipeline.md).
+
+The snapshot contains 682 rows. The regional district totals reconcile to the published provincial totals for all 22 reporting months.
 
 ## Data sources
 

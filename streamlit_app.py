@@ -74,6 +74,10 @@ else:
 with st.expander("Monthly reconciliation"):
     st.dataframe(quality, hide_index=True, use_container_width=True)
 
+with st.expander("How the ETL pipeline works"):
+    methodology = Path(__file__).with_name("docs") / "etl-pipeline.md"
+    st.markdown(methodology.read_text(encoding="utf-8"))
+
 st.caption("Source: B.C. Property Transfer Tax data. Snapshot retrieved December 6, 2026.")
 st.markdown(
     "[2025 dataset](https://catalogue.data.gov.bc.ca/dataset/property-transfer-tax-data-2025)"
