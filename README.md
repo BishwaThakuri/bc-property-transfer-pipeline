@@ -2,6 +2,8 @@
 
 This independent portfolio project compares residential property registrations from B.C. Property Transfer Tax data. It matches the reporting months across years and checks that regional district counts add up to the provincial count.
 
+[Open the dashboard](https://bc-property-transfers.streamlit.app/)
+
 ## Run the app
 
 ```sh

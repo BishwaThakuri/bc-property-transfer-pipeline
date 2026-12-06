@@ -56,6 +56,7 @@ change = f"{(current_count / prior_count - 1):+.1%}" if prior_count else "Unavai
 change_metric.metric("Change from prior year", change)
 
 st.line_chart(months, x_label="Registration month", y_label="Residential registrations")
+st.caption("The chart shows the months available in both years.")
 with st.expander("Monthly data"):
     monthly_table = months.rename(index=lambda month: month_name[month])
     st.dataframe(monthly_table, use_container_width=True)
