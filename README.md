@@ -20,7 +20,7 @@ python pipeline.py
 
 ## ETL pipeline
 
-Python ingests and validates the source CSVs. SQLite compares matching periods and reconciles district totals. Streamlit shows provincial totals, regional changes, property types, first-time home buyer counts, and data revisions.
+Python ingests and validates the source CSVs. SQLite compares matching periods and reconciles district totals. Streamlit shows provincial totals, regional changes, and data revisions. Use the district filter to compare property types, newly built homes, first-time buyer counts and shares, or monthly median declared property values.
 
 Read the [ETL steps and the reason for each check](docs/etl-pipeline.md).
 

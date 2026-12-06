@@ -1,6 +1,7 @@
 import csv
 import sqlite3
 from contextlib import closing
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 PROVINCE = "British Columbia"
@@ -12,7 +13,9 @@ METRICS = {
     "n_res_fam": "Multi-family residential",
     "n_res_strata_rental": "Strata rental residential",
     "n_res_acreage_trans": "Residential acreage",
-    "n_fth": "First-time home buyer registrations",
+    "n_fth": "First-time buyer registrations",
+    "n_nbh": "Newly built home registrations",
+    "md_FMV": "Median declared property value",
 }
 
 
@@ -57,11 +60,25 @@ def optional_count(value: str) -> int | None:
     return count
 
 
+def optional_median(value: str, market_count: int) -> int | None:
+    """Store the published monthly median as integer cents."""
+    value = value.strip().lower()
+    if value in {"", "nr"} or market_count == 0:
+        return None
+    try:
+        cents = Decimal(value) * 100
+    except InvalidOperation as error:
+        raise ValueError("Invalid declared value") from error
+    if not cents.is_finite() or cents < 0 or cents != cents.to_integral_value():
+        raise ValueError("Invalid declared value")
+    return int(cents)
+
+
 def load_csv(
     database: sqlite3.Connection, source: Path, year: int, *, regional: bool = False
 ) -> None:
     auxiliary = tuple(METRICS)[1:]
-    required = {"Year", "Month", "n_res_trans", *auxiliary}
+    required = {"Year", "Month", "n_res_trans", "tot_mkt_trans", *auxiliary}
     if regional:
         required.add("RegionalDistrict")
 
@@ -80,12 +97,17 @@ def load_csv(
                 month = int(row["Month"])
                 count = int(row["n_res_trans"])
                 geography = row["RegionalDistrict"].strip() if regional else PROVINCE
-                other_counts = tuple(optional_count(row[metric]) for metric in auxiliary)
+                market_count = int(row["tot_mkt_trans"])
+                other_counts = tuple(
+                    optional_median(row[metric], market_count)
+                    if metric == "md_FMV" else optional_count(row[metric])
+                    for metric in auxiliary
+                )
             except (TypeError, ValueError, AttributeError) as error:
                 raise ValueError(f"{source.name}:{reader.line_num}: Invalid record") from error
             if row_year != year:
                 raise ValueError(f"{source.name}:{reader.line_num}: Unexpected source year")
-            if not 1 <= month <= 12 or count < 0 or not geography:
+            if not 1 <= month <= 12 or not 0 <= count <= market_count or not geography:
                 raise ValueError(f"{source.name}:{reader.line_num}: Invalid month, count, or geography")
             key = (year, month, geography)
             if key in records:

@@ -9,8 +9,8 @@ DATA = Path(__file__).resolve().parents[1] / "data"
 
 
 def fixture_csv(rows: list[tuple]) -> str:
-    header = "Year,Month,n_res_trans," + ",".join(tuple(METRICS)[1:])
-    lines = [",".join(map(str, (*row, *([0] * (len(METRICS) - 1))))) for row in rows]
+    header = "Year,Month,n_res_trans,tot_mkt_trans," + ",".join(tuple(METRICS)[1:])
+    lines = [",".join(map(str, (*row, row[2], *([0] * (len(METRICS) - 1))))) for row in rows]
     return "\n".join([header, *lines]) + "\n"
 
 
