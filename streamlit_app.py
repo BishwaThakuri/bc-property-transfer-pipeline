@@ -118,9 +118,12 @@ def show_series(comparison: dict, geography: str, metric: str) -> None:
             st.markdown(f"{place} recorded the same number of registrations in both periods.")
     elif pd.notna(prior) and pd.notna(current):
         date = month_name[rows[-1][0]] if metric == MEDIAN else period
+        prior_text, current_text = (
+            display_value(value, metric).replace("$", "CAD ") for value in (prior, current)
+        )
         st.markdown(
-            f"For {date}, {label.lower()} was **{display_value(current, metric)} in {CURRENT}** "
-            f"and **{display_value(prior, metric)} in {PRIOR}**."
+            f"For {date}, {label.lower()} was **{current_text} in {CURRENT}** "
+            f"and **{prior_text} in {PRIOR}**."
         )
     else:
         st.info("A comparison is unavailable for this period because a required value is missing.")
