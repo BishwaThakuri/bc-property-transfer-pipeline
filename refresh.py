@@ -12,6 +12,7 @@ from pipeline import METRICS, check_release, load_snapshot, snapshot_values
 ROOT = Path(__file__).resolve().parent
 HISTORY = "snapshots.json"
 SOURCE_ROOT = "https://catalogue.data.gov.bc.ca/dataset"
+# Keep these entries aligned with the year pair. See "Add a reporting year" in README.md.
 SOURCES = {
     "provincial_monthly_2025.csv": (
         "d17afae5-9b6f-4bff-89bc-c10f4d43bf05", "d4bba18b-235d-4993-8011-2b8349fb7f89"

@@ -156,8 +156,6 @@ def show_series(comparison: dict, geography: str, metric: str) -> None:
     st.caption(
         "How to read the chart: each point shows one registration month. Both lines cover the same months."
     )
-    if metric == MEDIAN:
-        st.caption("Values cover all market transactions. The cards use the latest month in both years.")
     if months.isna().values.any():
         st.caption("A gap in the chart shows an unavailable value. The table identifies the month.")
 
@@ -184,7 +182,7 @@ def show_series(comparison: dict, geography: str, metric: str) -> None:
 
 
 def show_regional(rows: list[tuple], provincial: list[tuple]) -> None:
-    st.subheader("Where did registrations change?")
+    st.subheader("Province-wide ranking")
     if not provincial or not rows:
         st.info("District comparisons require a shared reporting period.")
         return
@@ -317,20 +315,29 @@ except (OSError, ValueError, KeyError) as error:
 latest = history[-1]["retrieved_at"].replace("T", " ").replace("Z", " UTC") if history else "December 6, 2026"
 year, month = checks[-1][:2]
 st.caption(f"Data through {month_name[month]} {year} · Published snapshot {latest}")
-geography = st.selectbox("Geography", list(comparisons), format_func=district_label)
+geography = st.selectbox(
+    "Geography", list(comparisons), format_func=district_label,
+    help="Changes the detail views. The regional ranking covers all named districts in B.C.",
+)
 overview, regional, properties, quality = st.tabs([
-    "Overview", "Regional change", "Property types and buyers", "Data quality and revisions"
+    "Overview", "Regional change", "Property types and buyers", "Data quality"
 ])
 
 with overview:
     show_series(comparisons[geography], geography, "count")
 with regional:
-    show_regional(ranked_districts, comparisons[PROVINCE]["count"])
     if geography != PROVINCE:
         show_series(comparisons[geography], geography, "count")
+    show_regional(ranked_districts, comparisons[PROVINCE]["count"])
 with properties:
     measures = {**METRICS, BUYER_SHARE: SHARE_LABEL}
+    measures[MEDIAN] = f"{METRICS[MEDIAN]} (all market transactions)"
     metric = st.selectbox("Property or buyer measure", list(measures)[1:], format_func=measures.get)
+    if metric == MEDIAN:
+        st.caption(
+            "This measure uses the median of declared fair market values for all market transactions. "
+            "The summary cards use the last month in the shared reporting period."
+        )
     show_series(comparisons[geography], geography, metric)
 with quality:
     show_quality(checks, history)

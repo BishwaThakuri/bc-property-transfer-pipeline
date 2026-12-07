@@ -5,6 +5,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 PROVINCE = "British Columbia"
+# See "Add a reporting year" in README.md before changing the year pair.
 YEARS = (2025, 2026)
 METRICS = {
     "count": "All residential registrations",

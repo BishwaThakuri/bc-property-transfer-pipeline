@@ -2,7 +2,7 @@
 
 This independent portfolio project compares residential property registrations from B.C. Property Transfer Tax data. It matches the reporting months across years and checks that regional district counts add up to the provincial count.
 
-[Open the dashboard](https://bc-property-transfers.streamlit.app/)
+[Open the dashboard](https://bc-property-transfers.streamlit.app/) · [Controlled failure case study](#controlled-failure-case-study)
 
 ## Run the app
 
@@ -33,6 +33,23 @@ The job downloads candidate files outside the published data directory. It check
 Choose `test-failure` to check the publication guard. The job removes a required column from an isolated copy of a source file. The expected result is a failed run with an error in the validation report.
 
 A successful refresh records each source URL, retrieval time, and SHA-256 checksum. The report counts new rows and records before-and-after values for changes to the tracked measures. An unchanged refresh saves a report and skips the data commit. Git history retains earlier versions of the raw data.
+
+### Controlled failure case study
+
+The test removed the required `n_res_trans` column name from a temporary copy of `provincial_monthly_2026.csv`. The refresh returned the error `Missing columns n_res_trans`. GitHub Actions saved the validation report and skipped the publication step.
+
+The dashboard kept snapshot `c421e0308afc`. That snapshot has 682 records and 22 reconciled months through October 2026. The provincial January to October comparison remained at 77,460 registrations in 2026 and 86,218 in 2025. [Successful refresh](https://github.com/BishwaThakuri/bc-property-transfer-pipeline/actions/runs/47688087267) · [Controlled failure run](https://github.com/BishwaThakuri/bc-property-transfer-pipeline/actions/runs/47688176368) · [Published snapshot](https://github.com/BishwaThakuri/bc-property-transfer-pipeline/blob/2ed98d5f296517dc0f20a58c315ca5e9e813b595/data/snapshots.json)
+
+## Add a reporting year
+
+Update the year pair on a branch after B.C. publishes both the provincial and regional district monthly CSVs for the new year.
+
+1. Get the two CSV resources from the B.C. Data Catalogue. Save them in `data/` with the same filename pattern as the current files.
+2. Set the new year pair in [`pipeline.py`](pipeline.py). Update the four source entries and the controlled failure filename in [`refresh.py`](refresh.py).
+3. Update the dataset links in [`streamlit_app.py`](streamlit_app.py) and in this README. Update the year-specific test fixtures and checks in [`tests/`](tests/).
+4. Run the unit tests and `python pipeline.py`. Confirm that the district counts cover the same months as the province.
+5. Run `python refresh.py --output-dir build/year-rollover --report build/year-rollover-report.json`. If all checks pass, copy the verified CSVs and `snapshots.json` from `build/year-rollover/` to `data/`.
+6. Open Streamlit locally. Confirm that the app compares the same months and shows the new snapshot in **Data quality**. Publish the code and snapshot in the same commit.
 
 ## Data sources
 
