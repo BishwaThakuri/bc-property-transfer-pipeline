@@ -36,6 +36,43 @@
       },
       "new_records": 0,
       "revisions": []
+    },
+    {
+      "id": "d35e6dbaa3454f4274111f00e63f8411ef798445d267570c8645069ffecc36fc",
+      "retrieved_at": "2026-12-09T02:06:33Z",
+      "sources": [
+        {
+          "file": "provincial_monthly_2025.csv",
+          "url": "https://catalogue.data.gov.bc.ca/dataset/d17afae5-9b6f-4bff-89bc-c10f4d43bf05/resource/d4bba18b-235d-4993-8011-2b8349fb7f89/download/provincial_monthly_2025.csv",
+          "retrieved_at": "2026-12-09T02:06:31Z",
+          "sha256": "d7d3971f2f2876ede0881ea8d21cd2acdd3451f8adfdee64877a634f9e8353d7"
+        },
+        {
+          "file": "regional_district_monthly_2025.csv",
+          "url": "https://catalogue.data.gov.bc.ca/dataset/d17afae5-9b6f-4bff-89bc-c10f4d43bf05/resource/5b6233eb-b689-4d17-9d6e-0f270a440275/download/regional_district_monthly_2025.csv",
+          "retrieved_at": "2026-12-09T02:06:32Z",
+          "sha256": "8de813294af21bdd7d5de7196ee993d12ca54bc58db15bac1f4feee648188674"
+        },
+        {
+          "file": "provincial_monthly_2026.csv",
+          "url": "https://catalogue.data.gov.bc.ca/dataset/44681fcc-d4c4-4295-b52b-dd70225b3720/resource/9728b50c-5d3a-44c5-b753-c356e91ff4dd/download/provincial_monthly_2026.csv",
+          "retrieved_at": "2026-12-09T02:06:32Z",
+          "sha256": "022cbf37d364e31327f2686717cf895566f35afafb1fb27b4165eb22ddd7ce21"
+        },
+        {
+          "file": "regional_district_monthly_2026.csv",
+          "url": "https://catalogue.data.gov.bc.ca/dataset/44681fcc-d4c4-4295-b52b-dd70225b3720/resource/dac4f181-3ef9-45c5-80b1-a77d4abca86c/download/regional_district_monthly_2026.csv",
+          "retrieved_at": "2026-12-09T02:06:33Z",
+          "sha256": "744ab6ccb50686687d7b33511d45babe944fa93c0e9ecd8951bd210210c1663f"
+        }
+      ],
+      "checks": {
+        "records": 713,
+        "reconciled_months": 23,
+        "latest_period": "2026-11"
+      },
+      "new_records": 31,
+      "revisions": []
     }
   ]
 }
